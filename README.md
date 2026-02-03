@@ -38,7 +38,7 @@ Flip is an AI-powered esports coaching platform that transforms **real-time matc
 - **Authentication**: Better Auth
 - **APIs**: 
   - GRID Esports Data API
-  - OpenAI GPT-4 & TTS
+  - OpenAI & TTS
   - Riot Data Dragon
   - Discord.js
 - **Voice**: @discordjs/voice, ffmpeg, OpenAI TTS
@@ -100,7 +100,7 @@ Flip is an AI-powered esports coaching platform that transforms **real-time matc
 
 ## 🏆 Built For
 
-This project was built for **[Hackathon Name]** to showcase the power of AI in competitive esports.
+This project was built for **Sky’s the Limit - Cloud9 x JetBrains Hackathon** to showcase the power of AI in competitive esports.
 
 ## 📝 License
 
@@ -114,8 +114,8 @@ This is a hackathon project, but contributions are welcome! Feel free to open is
 
 - **GRID** for providing real esports data
 - **Riot Games** for Data Dragon assets
-- **OpenAI** for GPT-4 and TTS
-- **Clerk** for authentication
+- **OpenAI** for AI Models and TTS
+- **Better Auth** for authentication
 - **Discord** for voice integration
 
 ---
