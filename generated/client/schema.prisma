@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// Better Auth Core Tables (DO NOT REMOVE)
+// ============================================
+
+model user {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions session[]
+  accounts account[]
+  members  Member[]
+  reports  Report[] // Added relation
+
+  @@map("user")
+}
+
+model Team {
+  id        String   @id @default(cuid())
+  name      String
+  logo      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members Member[]
+  invites Invite[]
+  reports Report[] // Added relation
+
+  @@map("team")
+}
+
+model Member {
+  id       String   @id @default(cuid())
+  teamId   String
+  userId   String
+  role     String   @default("MEMBER") // OWNER, ADMIN, MEMBER
+  title    String? // Custom title like "IGL", "Sniper"
+  joinedAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user user @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@map("member")
+}
+
+model Invite {
+  id        String   @id @default(cuid())
+  teamId    String
+  token     String   @unique
+  role      String   @default("MEMBER")
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@map("invite")
+}
+
+model Report {
+  id              String  @id @default(cuid())
+  teamId          String // Your team's ID
+  gridTeamId      String // Opponent's GRID Team ID
+  gridTeamName    String? // Opponent's Name (from GRID)
+  gridTeamLogoUrl String? // Opponent's Logo URL (from GRID)
+  opponent        String // Display name
+  game            String // "lol", "valorant", "cs2"
+  type            String // "scout" | "compare"
+  status          String // "processing" | "ready" | "failed"
+
+  // ===== STRUCTURED SCOUTING DATA (JSON) =====
+  scoutingData Json? // Full ScoutingInsight object
+  aiAnalysis   Json? // Structured AI analysis (NOT markdown)
+
+  // ===== METADATA =====
+  analysisVersion String? // e.g., "gpt-4o-2024-01"
+  dataFetchedAt   DateTime? // When GRID data was last fetched
+
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  team   Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  author user @relation(fields: [authorId], references: [id])
+
+  @@index([gridTeamId])
+  @@map("report")
+}
+
+model session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  user      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("account")
+}
+
+model verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("verification")
+}
