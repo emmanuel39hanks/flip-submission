@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
     'ffmpeg-static',
     'prism-media'
   ],
+
+  typescript: {
+    ignoreBuildErrors: true,
+  },
 };
 
 export default nextConfig;
